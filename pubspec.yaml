@@ -1,7 +1,8 @@
 name: flow_frame
-description: "A new Flutter package project."
-version: 0.0.11
-homepage:
+description: "A mobile-first Flutter UI toolkit with responsive breakpoints, grids, styling, adaptive colors, containers, and navigation."
+version: 0.0.1
+repository: https://github.com/jgilpragma23/flow_frame
+issue_tracker: https://github.com/jgilpragma23/flow_frame/issues
 
 environment:
   sdk: ^3.13.5

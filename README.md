@@ -1,6 +1,8 @@
-# flow_frame
+# Flow Frame
 
-Tools for building responsive Flutter interfaces with a Bootstrap-like approach: mobile-first breakpoints, reusable styles, light and dark colors, and navigation that adapts to the screen width.
+Flow Frame is a mobile-first Flutter UI toolkit for building responsive
+interfaces with breakpoint values, a 12-column grid, reusable styles,
+adaptive colors, containers, and navigation that adapts to the screen width.
 
 ![The same orders screen on a phone, tablet, and desktop](doc/app.png)
 
@@ -24,17 +26,14 @@ Tools for building responsive Flutter interfaces with a Bootstrap-like approach:
 
 ```yaml
 dependencies:
-  flow_frame:
-    git:
-      url: https://github.com/jgilpragma23/flow_frame.git
-      ref: v0.0.11
+  flow_frame: ^0.0.1
 ```
 
 ```dart
 import 'package:flow_frame/flow_frame.dart';
 ```
 
-Import only the capability you need when you do not want the complete API:
+You can also import only the API modules you need:
 
 ```dart
 import 'package:flow_frame/responsive.dart'; // Breakpoints and FFValue
@@ -45,45 +44,49 @@ import 'package:flow_frame/styling.dart';    // FFStyle and FFStyled
 import 'package:flow_frame/navigation.dart'; // Navigation and app bars
 ```
 
-`flow_frame.dart` remains the convenience import that combines these
-capabilities. The grid and container widgets do not require `FFStyle`; use
-`FFStyled` or `FFStyledItem` only when style composition is desired.
+## Usage
 
-Styling is also split by concern: `FFTextStyle` handles typography,
-`FFDecorationStyle` handles colors, borders and shadows, and `FFLayoutStyle`
-handles spacing, size and visibility. Use just one, or compose them with
-`FFStyle.compose`:
+### Quick start
+
+Define responsive values, compose a style, and apply it to a grid layout:
 
 ```dart
-final cardStyle = FFStyle.compose(
-  text: FFTextStyle(color: FFColor.fixed(Colors.blue)),
-  decoration: FFDecorationStyle(
-    backgroundColor: FFValue(xs: FFColor.fixed(Color(0xFFE3F2FD))),
+const cardStyle = FFStyle(
+  padding: FFSpacing(all: FFValue(xs: 12, md: 20)),
+  backgroundColor: FFValue(
+    xs: FFColor.fixed(Color(0xFFF5F5F5)),
   ),
-  layout: FFLayoutStyle(
-    padding: FFSpacing(all: FFValue.all(16)),
+  borderRadius: FFValue(
+    xs: BorderRadius.all(Radius.circular(12)),
   ),
+);
+
+FFFlex(
+  gap: const FFValue(xs: 12, md: 16),
+  direction: const FFValue(
+    xs: FFDirectionEnum.vertical,
+    md: FFDirectionEnum.horizontal,
+  ),
+  children: [
+    FFItem(
+      col: FFValue(xs: 12, md: 6),
+      child: FFStyled(
+        style: cardStyle,
+        child: Text('First column'),
+      ),
+    ),
+    FFItem(
+      col: FFValue(xs: 12, md: 6),
+      child: FFStyled(
+        style: cardStyle,
+        child: Text('Second column'),
+      ),
+    ),
+  ],
 );
 ```
 
-Apply components directly to a subtree with `FFStyled`, or to a grid column
-with `FFStyledItem.compose`:
-
-```dart
-FFFlex(
-  children: [
-    FFStyledItem.compose(
-      col: const FFValue(xs: 12, md: 6),
-      decoration: const FFDecorationStyle(
-        backgroundColor: FFValue(xs: FFColor.fixed(Color(0xFFE3F2FD))),
-      ),
-      child: const Text('Blue column'),
-    ),
-  ],
-)
-```
-
-## Complete example
+### Complete example
 
 The example is a multi-screen catalog of Flow Frame's capabilities. Open the
 Library section to explore breakpoints, the grid, styles, typography, spacing,
@@ -264,7 +267,7 @@ The **Library** menu has a dedicated page for each capability, including
 breakpoints, grid, typography, spacing, colors, themes, containers, and
 navigation. Resize the window and switch themes to see each element adapt.
 
-## Breakpoints
+### Breakpoints
 
 | Name | From (px) | Typical use |
 |---|---|---|
@@ -291,7 +294,7 @@ FFBreakpointScope(
 )
 ```
 
-## `FFValue`: a value per breakpoint
+### `FFValue`: a value per breakpoint
 
 Each value applies from its breakpoint upward until another value overrides it (mobile-first).
 
@@ -304,7 +307,7 @@ gap.resolve(context.breakpoint);
 context.responsive(xs: 1, md: 2, xl: 4); // shorthand
 ```
 
-## `FFSpacing`: padding and margin
+### `FFSpacing`: padding and margin
 
 ![Padding and margin on xs, md, and lg: orange is margin, green is padding, and blue is content](doc/espaciado.png)
 
@@ -323,7 +326,7 @@ For each side:
 
 In the example above, `top` is 8 on `xs`, 12 on `sm`, 20 on `md` and `lg`, and 24 on `xl`.
 
-## `FFStyle`: reusable styles
+### `FFStyle`: reusable styles
 
 ![Text, variants with merge, and sizes on xs and lg](doc/estilos.png)
 
@@ -371,7 +374,7 @@ const card = FFStyle(
 
 - **`textStyle` is merged cumulatively:** at `md`, the `TextStyle`s from `xs`, `sm`, and `md` are combined, with the largest breakpoint taking precedence for each property. In the example, the `Inter` font defined at `xs` is retained at `md`.
 - **`color`, `fontWeight`, `fontSize`, and `lineHeight` override `textStyle`.** `color` is separate because `TextStyle` does not account for dark mode.
-- **`shadow`** accepts a `List<BoxShadow>` per breakpoint. `FFShadow` provides `sm`, `md`, and `lg` (Bootstrap-like values), plus `none` to remove the shadow at a larger breakpoint. The shadow surrounds the background and padding.
+- **`shadow`** accepts a `List<BoxShadow>` per breakpoint. `FFShadow` provides `sm`, `md`, `lg`, and `none`; `none` removes the shadow at a larger breakpoint. The shadow surrounds the background and padding.
 - **`backgroundColor`** is an `FFValue<FFColor>`: it changes per breakpoint, and each color adapts to light or dark mode.
 - **`backgroundImage`** accepts a `DecorationImage` per breakpoint (image, `fit`, `alignment`, opacity, etc.) and is painted over `backgroundColor`. This lets you use a lighter image on mobile.
 - **`borderRadius`** accepts a Flutter `BorderRadius` per breakpoint, so each corner can be configured independently: `BorderRadius.all`, `.vertical(top: ...)`, `.horizontal(left: ...)`, `.only(...)`, or `BorderRadiusDirectional` (start and end, for RTL). It rounds the background, shadow, and border, and clips the content to that shape, so an image without padding gets rounded corners. Use `BorderRadius.all(Radius.circular(12))` instead of `BorderRadius.circular(12)` so the style can be `const`.
@@ -405,7 +408,7 @@ FFStyledItem(
 final hiddenCard = card.merge(const FFStyle(visible: FFValue(xs: false, lg: true)));
 ```
 
-### Text
+#### Text
 
 For a standalone text widget, `toTextStyle(context)` returns a regular Flutter `TextStyle`:
 
@@ -433,7 +436,7 @@ FFStyled(
 
 `toTextStyle` only includes properties defined by that style, so it combines with the container's style. `TextField` does not inherit a container's text style (that is how Flutter works); apply `toTextStyle` directly to it.
 
-### Resolved values
+#### Resolved values
 
 `resolve(context)` returns an `FFResolvedStyle` containing standard Flutter values (`EdgeInsets`, `TextStyle`, `Color`, etc.) that can be used with any widget:
 
@@ -442,7 +445,7 @@ final s = card.resolve(context);
 Padding(padding: s.padding, child: ...)
 ```
 
-## Colors and dark mode
+### Colors and dark mode
 
 ![The same palette in light and dark mode](doc/colores.png)
 
@@ -475,7 +478,7 @@ Scaffold(backgroundColor: AppColors.surface.resolve(context))
 
 Light or dark mode is read from the app's `Theme`, so it follows your `MaterialApp.themeMode` without any extra setup.
 
-## `FFContainer`
+### `FFContainer`
 
 ![Containers with maxSize 480, 800, and 1100 on xs and lg: centered on wide screens](doc/contenedor.png)
 
@@ -493,11 +496,11 @@ FFStyled(
 
 Without `maxSize`, it uses the full available width.
 
-## `FFFlex` and `FFItem`
+### `FFFlex` and `FFItem`
 
-`FFFlex` is like a Bootstrap `row`: it distributes 12 columns and wraps items that do not fit onto the next row. Each item is an `FFItem`. It can also be vertical at all or selected breakpoints.
+`FFFlex` distributes content across 12 columns and wraps items that do not fit onto the next row. Each item is an `FFItem`. It can also be vertical at all or selected breakpoints.
 
-### Grid: rows that adapt automatically
+#### Grid: rows that adapt automatically
 
 ![The grid on xs, md, and lg: 1, 2, and 3 products per row](doc/flex.png)
 
@@ -521,12 +524,12 @@ FFFlex(
 
 Each child can be sized in three ways:
 
-| `FFItem` | Width | Bootstrap equivalent |
+| `FFItem` | Width | Result |
 |---|---|---|
-| `col: FFValue(md: 6)` | 6 of 12 columns | `col-md-6` |
-| `fill: FFValue(md: true)` | Remaining space in its row | `col` |
-| `fill: FFValue(md: false)` | Natural size | `col-auto` |
-| Neither | Full row | Child of `.row` without `col` |
+| `col: FFValue(md: 6)` | 6 of 12 columns | Occupies half of a row |
+| `fill: FFValue(md: true)` | Remaining space in its row | Shares the remaining width |
+| `fill: FFValue(md: false)` | Natural size | Uses intrinsic width |
+| Neither | Full row | Occupies the full row |
 
 Since a child without `col` occupies the full row, an `FFFlex` with children that have no `col` stacks them vertically. This works for a page, form, or list of sections without any additional configuration.
 
@@ -561,7 +564,7 @@ At `md`, all three fit in one row: filters use 3/12 columns, the icon takes its 
 
 If an `FFItem` has both `col` and `fill`, the value defined at the closest breakpoint wins. With `col: FFValue(xs: 12)` and `fill: FFValue(md: true)`, it takes the full row on `xs`/`sm` and the remaining space from `md` onward. If both are defined at the same breakpoint, `col` wins.
 
-### Vertical layout
+#### Vertical layout
 
 With `direction: FFDirectionEnum.vertical`, items are stacked, use the full width, and `col` is ignored. Use it when height matters:
 
@@ -582,16 +585,16 @@ FFFlex(
 
 The direction can also change per breakpoint, for example `FFValue(xs: FFDirectionEnum.vertical, md: FFDirectionEnum.horizontal)`.
 
-### Reverse the order
+#### Reverse the order
 
-`FFDirectionEnum` has four values, similar to Bootstrap classes:
+`FFDirectionEnum` has four values:
 
-| `FFDirectionEnum` | Bootstrap | Result |
-|---|---|---|
-| `horizontal` (default) | `flex-row` | 12-column rows |
-| `horizontalReverse` | `flex-row-reverse` | Same, with children in reverse order |
-| `vertical` | `flex-column` | Stacked from top to bottom |
-| `verticalReverse` | `flex-column-reverse` | Stacked from bottom to top |
+| `FFDirectionEnum` | Result |
+|---|---|
+| `horizontal` (default) | Horizontal rows |
+| `horizontalReverse` | Horizontal rows with children in reverse order |
+| `vertical` | Items stacked from top to bottom |
+| `verticalReverse` | Items stacked from bottom to top |
 
 For example, show an image on the left on phones and on the right from `md` onward:
 
@@ -607,7 +610,7 @@ FFFlex(
 
 The entire list is reversed: in a row, the last child moves to the left; when stacked, it moves to the top. `order` is applied before reversing. Reversing does not cause items to lose their state.
 
-### Reference
+#### Reference
 
 **`FFFlex`**
 - `direction`: an `FFDirectionEnum` per breakpoint: `horizontal` (default), `horizontalReverse`, `vertical`, or `verticalReverse`.
@@ -629,7 +632,7 @@ The entire list is reversed: in a row, the last child moves to the left; when st
 - Respects `TextDirection.rtl`.
 - `FFItem` contains layout properties only. Use `FFStyled` for arbitrary widget subtrees or `FFStyledItem` to combine an `FFItem` with `FFStyle`.
 
-## `FFScaffold`: breakpoint-based navigation
+### `FFScaffold`: breakpoint-based navigation
 
 It works like a `Scaffold` (accepting `appBar`, `body`, `floatingActionButton`, `floatingActionButtonLocation`, and `backgroundColor`), and also builds navigation based on the breakpoint. `appBar` can be an `AppBar` or an [`FFAppBar`](#ffappbar-standalone-app-bar).
 
@@ -790,7 +793,7 @@ In the app bar, branding is used only if the `AppBar` has no `title`; the app ba
 - If the user opens or closes the menu with ☰, that choice is retained while they remain at the same breakpoint. When the breakpoint changes, the menu returns to the `expanded` value.
 - The current route (`currentRoute`) does not change when the navigation type changes.
 
-## `FFActions`: app bar actions
+### `FFActions`: app bar actions
 
 ![The app bar on xs, md, and lg: actions switch between icons, text, and the ⋮ menu](doc/acciones.png)
 
@@ -843,7 +846,7 @@ AppBar(
 - The ⋮ appears only if an action uses `menu` at the current breakpoint. `menuIcon` and `menuTooltip` customize its icon and tooltip.
 - `onPressed: null` displays the action as disabled.
 
-## `FFAppBar`: standalone app bar
+### `FFAppBar`: standalone app bar
 
 ![Three FFAppBars on xs, md, and lg: branding and links, a title with branding, and one hidden on xs](doc/app-bar.png)
 
@@ -904,3 +907,27 @@ When passed as the `appBar` of an `FFScaffold`, it inherits any properties you d
 - Link colors from `FFNavStyle`.
 
 Values set in `responsive` always take precedence. If you hide the app bar with `visible: false` while using drawer navigation, ☰ is hidden as well.
+
+## Parameters
+
+| API | Main parameters |
+|---|---|
+| [`FFValue<T>`](#ffvalue-a-value-per-breakpoint) | `xs`, `sm`, `md`, `lg`, `xl`; `resolve()` and `at()` |
+| [`FFSpacing`](#ffspacing-padding-and-margin) | `all`, `horizontal`, `vertical`, `top`, `right`, `bottom`, `left` |
+| [`FFStyle`](#ffstyle-reusable-styles) | Typography, colors, spacing, dimensions, borders, shadows, visibility, and clipping |
+| [`FFColor`](#colors-and-dark-mode) | `FFColor.fixed()` and `FFColor.adaptive()` |
+| [`FFContainer`](#ffcontainer) | `maxSize`, `child` |
+| [`FFFlex`](#ffflex-and-ffitem) | `direction`, `gap`, `mainAxisAlignment`, `crossAxisAlignment`, `children` |
+| [`FFItem`](#ffflex-and-ffitem) | `col`, `fill`, `order`, `visible`, `child` |
+| [`FFScaffold`](#ffscaffold-breakpoint-based-navigation) | `destinations`, `currentRoute`, `onRouteSelected`, `responsive`, `appBar`, `body` |
+| [`FFActions`](#ffactions-app-bar-actions) | `actions`, `menuIcon`, `menuTooltip`, `responsive` |
+| [`FFAction`](#ffactions-app-bar-actions) | `icon`, `label`, `onPressed`, `display`, `tooltip` |
+| [`FFAppBar`](#ffappbar-standalone-app-bar) | `brand`, `title`, `destinations`, `actions`, `trailing`, `responsive` |
+| [`FFAppBarStyle`](#ffappbar-standalone-app-bar) | `visible`, `showBrand`, `showTitle`, `centerTitle`, and appearance properties |
+
+For complete, per-widget examples and property behavior, see [Usage](#usage).
+
+## License
+
+License information has not been finalized. See [LICENSE](LICENSE) for the
+current repository status.
