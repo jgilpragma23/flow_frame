@@ -10,9 +10,7 @@ class FFColor {
   const FFColor.fixed(Color color) : this.adaptive(light: color, dark: color);
 
   /// A color with light- and dark-mode variants.
-  const FFColor.adaptive({required Color light, required Color dark})
-    : _light = light,
-      _dark = dark;
+  const FFColor.adaptive({required this._light, required this._dark});
 
   final Color _light;
   final Color _dark;

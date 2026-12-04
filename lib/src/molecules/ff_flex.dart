@@ -211,16 +211,12 @@ class _RenderFFFlex extends RenderBox
         ContainerRenderObjectMixin<RenderBox, _FFSlotParentData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _FFSlotParentData> {
   _RenderFFFlex({
-    required Axis direction,
-    required double gap,
-    required MainAxisAlignment mainAxisAlignment,
-    required CrossAxisAlignment crossAxisAlignment,
-    required TextDirection textDirection,
-  }) : _direction = direction,
-       _gap = gap,
-       _mainAxisAlignment = mainAxisAlignment,
-       _crossAxisAlignment = crossAxisAlignment,
-       _textDirection = textDirection;
+    required this._direction,
+    required this._gap,
+    required this._mainAxisAlignment,
+    required this._crossAxisAlignment,
+    required this._textDirection,
+  });
 
   Axis get direction => _direction;
   Axis _direction;
